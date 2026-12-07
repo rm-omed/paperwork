@@ -1,0 +1,412 @@
+<Window x:Class="Paperwork.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Paperwork" Width="1260" Height="850" MinWidth="1020" MinHeight="655" WindowStartupLocation="CenterScreen"
+    UseLayoutRounding="True" FontFamily="Segoe UI" FontSize="13" Foreground="{StaticResource Ink}" Background="{StaticResource Surface}"
+    AllowDrop="True" PreviewDragOver="OnDragOver" Drop="OnDrop" PreviewKeyDown="OnKeyDown">
+    <Grid Background="{StaticResource Surface}" TextElement.Foreground="{StaticResource Ink}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="212"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="#241E34" Padding="16,24,16,17">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5,0,0,36">
+                    <Border Width="38" Height="38" CornerRadius="11" Background="#8A66FB">
+                        <Viewbox Width="23" Height="23"><Canvas Width="24" Height="24">
+                            <Path Data="M 5,8 V 4 H 9 M 15,4 H 19 V 8 M 19,16 V 20 H 15 M 9,20 H 5 V 16 M 8,11 H 16 M 8,15 H 14"
+                                Stroke="White" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        </Canvas></Viewbox>
+                    </Border>
+                    <TextBlock Text="Paperwork" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="White" FontWeight="SemiBold" FontSize="20"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" BorderBrush="#494056" BorderThickness="0,1,0,0" Padding="7,13,0,0">
+                    <StackPanel>
+                        <TextBlock Foreground="#EEE9FA" FontWeight="SemiBold" Text="Local workspace"/>
+                        <TextBlock Foreground="#C2B8D2" FontSize="11" Margin="0,4,0,0" Text="Files stay on this PC."/>
+                    </StackPanel>
+                </Border>
+                <StackPanel x:Name="Navigation">
+                    <Button Style="{StaticResource NavItem}" Tag="studio" Click="Navigate">
+                        <StackPanel Orientation="Horizontal"><Canvas Width="26" Height="18"><Path Style="{StaticResource NavIcon}" Data="M 2,6 V 3 H 5 M 11,3 H 14 V 6 M 14,12 V 15 H 11 M 5,15 H 2 V 12 M 5,8 H 11 M 5,11 H 9"/></Canvas><TextBlock Text="Scan &amp; edit" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavItem}" Tag="image-pdf" Click="Navigate">
+                        <StackPanel Orientation="Horizontal"><Canvas Width="26" Height="18"><Path Style="{StaticResource NavIcon}" Data="M 5,3 H 10 L 14,7 V 15 H 5 Z M 10,3 V 7 H 14 M 2,6 V 17 H 11 M 8,10 H 11 M 8,12 H 11"/></Canvas><TextBlock Text="Images to PDF" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavItem}" Tag="organize-pdf" Click="Navigate">
+                        <StackPanel Orientation="Horizontal"><Canvas Width="26" Height="18"><Path Style="{StaticResource NavIcon}" Data="M 2,3 H 7 V 8 H 2 Z M 10,3 H 15 V 8 H 10 Z M 2,11 H 7 V 16 H 2 Z M 10,11 H 15 V 16 H 10 Z"/></Canvas><TextBlock Text="Organize PDF" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavItem}" Tag="pdf-images" Click="Navigate">
+                        <StackPanel Orientation="Horizontal"><Canvas Width="26" Height="18"><Path Style="{StaticResource NavIcon}" Data="M 2,4 H 15 V 14 H 2 Z M 3,12 L 6,9 L 9,12 L 11,10 L 14,13 M 11,7 H 11.5"/></Canvas><TextBlock Text="PDF to images" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavItem}" Tag="pdf-compress" Click="Navigate">
+                        <StackPanel Orientation="Horizontal"><Canvas Width="26" Height="18"><Path Style="{StaticResource NavIcon}" Data="M 2,4 H 6 V 11 M 2,14 H 6 M 15,4 H 11 V 11 M 15,14 H 11 M 3,8 L 6,11 L 9,8 M 8,8 L 11,11 L 14,8"/></Canvas><TextBlock Text="Compress PDF" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavItem}" Tag="image-compress" Click="Navigate">
+                        <StackPanel Orientation="Horizontal"><Canvas Width="26" Height="18"><Path Style="{StaticResource NavIcon}" Data="M 2,7 V 3 H 6 M 11,3 H 15 V 7 M 15,11 V 15 H 11 M 6,15 H 2 V 11 M 5,6 L 7,8 M 12,12 L 10,10 M 5,8 H 7 V 6 M 12,10 H 10 V 12"/></Canvas><TextBlock Text="Compress images" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="105"/><RowDefinition Height="*"/><RowDefinition Height="38"/></Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="26,0" LastChildFill="True">
+                <StackPanel x:Name="StudioActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button Content="Import files" Click="AddPhotos" Margin="0,0,8,0" ToolTip="Import photos and PDFs (Ctrl+O)"/>
+                    <Button Content="Scan" Click="Scan" Margin="0,0,8,0" ToolTip="Open the Windows scanner dialog"/>
+                    <Button x:Name="ExportPdfButton" Content="Export PDF" Style="{StaticResource Primary}" Click="ExportPdf" ToolTip="Export all pages (Ctrl+S)"/>
+                </StackPanel>
+                <StackPanel x:Name="DocumentActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                            Margin="16,0,0,0" Visibility="Collapsed">
+                    <Button x:Name="DocumentImportButton" Content="Choose PDFs" Click="ChooseDocumentFiles" Margin="0,0,8,0" ToolTip="Import files (Ctrl+O)"/>
+                    <Button x:Name="DocumentExportButton" Content="Export images" Click="ExportDocument" Style="{StaticResource Primary}" ToolTip="Export (Ctrl+S)"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="PageTitle" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="34" FontWeight="SemiBold" Text="Scan &amp; edit"/>
+                    <TextBlock x:Name="PageSubtitle" Style="{StaticResource Supporting}" FontSize="13" Margin="1,5,0,0"
+                        Text="Turn photos and scanner captures into readable pages."/>
+                </StackPanel>
+            </DockPanel>
+            <Grid x:Name="Studio" Grid.Row="1" Margin="26,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="261"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="13"/><RowDefinition Height="130"/></Grid.RowDefinitions>
+                <Border CornerRadius="12" BorderBrush="{StaticResource Border}" BorderThickness="1" Background="White" ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="45"/><RowDefinition Height="*"/><RowDefinition Height="27"/></Grid.RowDefinitions>
+                        <DockPanel Margin="15,0" LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="EditedTab" Content="Edited" Padding="10,4" MinHeight="28" Click="ShowEdited"/>
+                                <Button x:Name="OriginalTab" Content="Original" Padding="10,4" MinHeight="28" Margin="5,0,0,0" Click="ShowOriginal"/>
+                                <Button x:Name="ZoomButton" Content="Fit" Padding="9,4" MinHeight="28" Margin="5,0,0,0" Click="ZoomPreview" ToolTip="Cycle preview zoom. Drag the preview to pan when zoomed." AutomationProperties.Name="Preview zoom"/>
+                            </StackPanel>
+                            <TextBlock x:Name="PreviewTitle" Text="Page preview" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                        </DockPanel>
+                        <Grid Grid.Row="1">
+                            <Grid.Background>
+                                <DrawingBrush TileMode="Tile" Viewport="0,0,18,18" ViewportUnits="Absolute">
+                                    <DrawingBrush.Drawing>
+                                        <DrawingGroup>
+                                            <GeometryDrawing Brush="#F3F0F8" Geometry="M0,0 H18 V18 H0 Z"/>
+                                            <GeometryDrawing Brush="#DCD4EA"><GeometryDrawing.Geometry><EllipseGeometry Center="2,2" RadiusX="1" RadiusY="1"/></GeometryDrawing.Geometry></GeometryDrawing>
+                                        </DrawingGroup>
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Grid.Background>
+                            <Canvas x:Name="Preview" ClipToBounds="True" SizeChanged="PreviewResized" Background="Transparent"
+                                MouseLeftButtonDown="CornerDown" MouseMove="CornerMove" MouseLeftButtonUp="CornerUp" LostMouseCapture="CornerCaptureLost"
+                                MouseRightButtonDown="PanDown" MouseRightButtonUp="CornerUp"/>
+                            <Border x:Name="EmptyPreview" Margin="20" Padding="20,15" MaxWidth="334" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FCFAFF" CornerRadius="15" BorderBrush="#E4DDF1" BorderThickness="1">
+                                <StackPanel>
+                                    <Viewbox Width="65" Height="59" Margin="0,0,0,8">
+                                        <Canvas Width="76" Height="67">
+                                            <Rectangle Canvas.Left="9" Canvas.Top="13" Width="41" Height="48" RadiusX="5" RadiusY="5" Fill="#E8DFFF" RenderTransformOrigin=".5,.5"><Rectangle.RenderTransform><RotateTransform Angle="-12"/></Rectangle.RenderTransform></Rectangle>
+                                            <Path Fill="White" Stroke="#8968E7" StrokeThickness="1.7" Data="M29,6 H51 L63,18 V56 Q63,60 59,60 H29 Q25,60 25,56 V10 Q25,6 29,6 Z M51,6 V18 H63"/>
+                                            <Path Stroke="#9A7CF2" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M34,27 H54 M34,34 H54 M34,41 H48"/>
+                                            <Path Stroke="#6D48DB" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M67,36 V44 M63,40 H71"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock x:Name="EmptyHeading" Text="Add your first page" FontWeight="SemiBold" FontSize="20" TextAlignment="Center"/>
+                                    <TextBlock x:Name="EmptyHint" Style="{StaticResource Supporting}" Text="Drop a document photo here, or use a scanner connected to this PC." TextAlignment="Center" Margin="0,6,0,13"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Content="Import files" Style="{StaticResource Primary}" Click="AddPhotos" Margin="0,0,6,0"/>
+                                        <Button Content="Use scanner" Click="Scan"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock Grid.Row="2" x:Name="PreviewCaption" Style="{StaticResource Supporting}" FontSize="11"
+                            VerticalAlignment="Center" Margin="14,0" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="2" BorderBrush="{StaticResource Border}" BorderThickness="1" Background="White" CornerRadius="12" Padding="12,8">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,3">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="CleanAllButton" Content="Clean batch" Click="CleanPhotos" Padding="7,0" MinHeight="24" Margin="0,0,5,0" ToolTip="Clean multiple document pages"/>
+                                <Button x:Name="MoveLeftButton" Content="←" Click="MovePage" Tag="-1" Padding="7,0" MinHeight="24" ToolTip="Move page earlier" AutomationProperties.Name="Move page earlier"/>
+                                <Button x:Name="MoveRightButton" Content="→" Click="MovePage" Tag="1" Padding="7,0" MinHeight="24" Margin="4,0,0,0" ToolTip="Move page later" AutomationProperties.Name="Move page later"/>
+                                <Button x:Name="DuplicatePageButton" Content="Duplicate" Click="DuplicatePage" Padding="7,0" MinHeight="24" Margin="5,0,0,0"/>
+                                <Button x:Name="RemovePageButton" Content="Remove" Click="RemovePage" Padding="7,0" MinHeight="24" Margin="5,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="PageCount" Text="Pages" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ListBox x:Name="PageQueue" Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="SelectPage"
+                            ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                            VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+                            <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="61" Margin="1">
+                                        <Border Background="#F3EFF9" CornerRadius="4" Height="47" Margin="4,1">
+                                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Label}" TextAlignment="Center" FontSize="10" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="2" Grid.RowSpan="3" BorderBrush="{StaticResource Border}" BorderThickness="1" Background="White" CornerRadius="12">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15,13">
+                        <StackPanel>
+                            <TextBlock Text="Page tools" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <StackPanel x:Name="EditControls">
+                                <TextBlock Text="Document crop" Style="{StaticResource SectionTitle}"/>
+                                <UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <Button Content="Clean scan" Click="AutoScan" Padding="6,6" Margin="0,0,4,0" Background="{StaticResource Tint}" Foreground="{StaticResource Accent}" ToolTip="Detect the paper, correct perspective, and clean up lighting"/>
+                                    <Button x:Name="CornerButton" Content="Adjust corners" Click="ToggleCorners" Padding="6,6"/>
+                                </UniformGrid>
+                                <StackPanel x:Name="CornerActions" Orientation="Horizontal" Visibility="Collapsed" Margin="0,1,0,2">
+                                    <Button Content="Full page" Click="FullCorners" Style="{StaticResource Quiet}" Padding="7,2" MinHeight="27"/>
+                                    <Button Content="Cancel" Click="CancelCorners" Style="{StaticResource Quiet}" Padding="7,2" MinHeight="27"/>
+                                </StackPanel>
+                                <TextBlock Text="Crop shape" Style="{StaticResource SectionTitle}" Margin="0,5,0,4"/>
+                                <ComboBox x:Name="CropShape" SelectedIndex="0" SelectionChanged="CropShapeChanged" AutomationProperties.Name="Crop shape">
+                                    <ComboBoxItem Content="Automatic proportions" Tag="auto"/>
+                                    <ComboBoxItem Content="A4 proportions" Tag="a4"/>
+                                    <ComboBoxItem Content="US Letter proportions" Tag="letter"/>
+                                    <ComboBoxItem Content="US Legal proportions" Tag="legal"/>
+                                </ComboBox>
+                                <Separator Margin="0,8" Background="{StaticResource Border}"/>
+                                <TextBlock Text="Paper filter" Style="{StaticResource SectionTitle}"/>
+                                <UniformGrid x:Name="FilterButtons" Columns="2" Rows="2" Margin="0,0,0,3">
+                                    <Button Content="Original" Tag="original" Click="SetFilter" Margin="0,0,3,4" Padding="5,4" MinHeight="30"/>
+                                    <Button Content="Clean color" Tag="color" Click="SetFilter" Margin="3,0,0,4" Padding="5,4" MinHeight="30"/>
+                                    <Button Content="Grayscale" Tag="gray" Click="SetFilter" Margin="0,0,3,0" Padding="5,4" MinHeight="30"/>
+                                    <Button Content="Black &amp; white" Tag="binary" Click="SetFilter" Margin="3,0,0,0" Padding="5,4" MinHeight="30"/>
+                                </UniformGrid>
+                                <StackPanel x:Name="InkControls" Visibility="Collapsed">
+                                    <DockPanel Margin="0,4,0,0"><TextBlock x:Name="InkValue" DockPanel.Dock="Right" Style="{StaticResource Supporting}"/><TextBlock Text="Ink sensitivity"/></DockPanel>
+                                    <Slider x:Name="InkSlider" Minimum="-25" Maximum="25" ValueChanged="SlidersChanged" ToolTip="Increase to keep faint text. Decrease to remove paper texture." AutomationProperties.Name="Black-and-white ink sensitivity"/>
+                                </StackPanel>
+                                <Separator Margin="0,8" Background="{StaticResource Border}"/>
+                                <TextBlock Text="Image adjustments" Style="{StaticResource SectionTitle}"/>
+                                <UniformGrid Columns="3" Margin="0,0,0,7">
+                                    <Button Content="Rotate ↶" Tag="-90" Click="Rotate" Padding="3,4" MinHeight="30" Margin="0,0,3,0" ToolTip="Rotate left"/>
+                                    <Button Content="Rotate ↷" Tag="90" Click="Rotate" Padding="3,4" MinHeight="30" Margin="3,0" ToolTip="Rotate right"/>
+                                    <Button Content="Flip" Click="Flip" Padding="3,4" MinHeight="30" Margin="3,0,0,0" ToolTip="Flip horizontally"/>
+                                </UniformGrid>
+                                <DockPanel Margin="0,3,0,0"><TextBlock x:Name="StraightenValue" DockPanel.Dock="Right" Style="{StaticResource Supporting}"/><TextBlock Text="Straighten"/></DockPanel>
+                                <Slider x:Name="StraightenSlider" Minimum="-15" Maximum="15" TickFrequency=".25" IsSnapToTickEnabled="True" ValueChanged="SlidersChanged" AutomationProperties.Name="Straighten"/>
+                                <DockPanel Margin="0,4,0,0"><TextBlock x:Name="BrightnessValue" DockPanel.Dock="Right" Style="{StaticResource Supporting}"/><TextBlock Text="Brightness"/></DockPanel>
+                                <Slider x:Name="BrightnessSlider" Minimum="-60" Maximum="60" ValueChanged="SlidersChanged" AutomationProperties.Name="Brightness"/>
+                                <DockPanel Margin="0,4,0,0"><TextBlock x:Name="ContrastValue" DockPanel.Dock="Right" Style="{StaticResource Supporting}"/><TextBlock Text="Contrast"/></DockPanel>
+                                <Slider x:Name="ContrastSlider" Minimum="-60" Maximum="60" ValueChanged="SlidersChanged" AutomationProperties.Name="Contrast"/>
+                                <DockPanel Margin="0,1,0,0">
+                                    <Button Content="Reset edits" Click="ResetEdits" Style="{StaticResource Quiet}" DockPanel.Dock="Right" Padding="5,3" MinHeight="26"/>
+                                </DockPanel>
+                            </StackPanel>
+                            <Separator Margin="0,6,0,9" Background="{StaticResource Border}"/>
+                            <Button x:Name="SaveImageButton" Content="Save page as image" Click="SaveImage"/>
+                            <Button x:Name="StudioOcrButton" Content="Recognize text…" Click="OpenStudioOcr" Margin="0,7,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+            <Grid x:Name="DocumentWorkspace" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
+                <Border CornerRadius="12" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="1" ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="36"/></Grid.RowDefinitions>
+                        <StackPanel Margin="14,12,14,10">
+                            <DockPanel x:Name="PreviewSourceBar">
+                                <Button x:Name="RemovePreviewSourceButton" DockPanel.Dock="Right" Content="Remove PDF" Click="RemovePreviewSource" Margin="8,0,0,0" Padding="9,5"/>
+                                <ComboBox x:Name="PreviewSources" SelectionChanged="PreviewSourceChanged" DisplayMemberPath="DisplayName"
+                                          AutomationProperties.Name="PDF to preview" MinWidth="100"/>
+                            </DockPanel>
+                            <DockPanel x:Name="PreviewSelectionBar" Margin="0,8,0,0">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Check all" Click="CheckAllPreviews" MinHeight="29" Padding="9,4" Margin="5,0"/>
+                                    <Button Content="Clear" Click="ClearPreviews" MinHeight="29" Padding="9,4"/>
+                                </StackPanel>
+                                <TextBlock x:Name="PreviewSelectionCount" Text="Pages" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <DockPanel x:Name="OrganizerToolbar">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="SortCardsButton" Content="Order" Click="OpenDocumentOrder" Margin="0,0,5,0" Padding="8,4" MinHeight="30"/>
+                                    <Button x:Name="MoveCardsEarlier" Content="←" Click="MoveDocumentSelection" Tag="-1" Margin="0,0,4,0" Padding="8,4" MinHeight="30" ToolTip="Move selected pages earlier" AutomationProperties.Name="Move selected pages earlier"/>
+                                    <Button x:Name="MoveCardsLater" Content="→" Click="MoveDocumentSelection" Tag="1" Margin="0,0,4,0" Padding="8,4" MinHeight="30" ToolTip="Move selected pages later" AutomationProperties.Name="Move selected pages later"/>
+                                    <Button x:Name="RemoveCardsButton" Content="Remove" Click="RemoveDocumentSelection" Padding="8,4" MinHeight="30"/>
+                                </StackPanel>
+                                <TextBlock x:Name="OrganizerPageCount" Text="Pages" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </StackPanel>
+                        <Grid Grid.Row="1" Background="#F6F4FA">
+                            <ListBox x:Name="DocumentCards" Background="Transparent" BorderThickness="0" Padding="9,6"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.CanContentScroll="False" SelectionMode="Extended" SelectionChanged="DocumentSelectionChanged"
+                                     PreviewMouseLeftButtonDown="RememberDocumentDrag" PreviewMouseMove="BeginDocumentDrag"
+                                     DragOver="DocumentDragOver" DragLeave="DocumentDragLeave" Drop="DropDocumentPages" AllowDrop="True"
+                                     MouseDoubleClick="OpenCardPreview">
+                                <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Margin" Value="4"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="ItemOutline" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="2">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemOutline" Property="Background" Value="#ECE6FB"/></Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="ItemOutline" Property="Background" Value="#EEE8FE"/>
+                                                            <Setter Property="BorderBrush" Value="#977BF0"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ItemOutline" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Width="137" ToolTip="{Binding Caption}" AutomationProperties.Name="{Binding Caption}">
+                                            <Border Height="144" Background="#EAE5F4" CornerRadius="6" Padding="9">
+                                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                                    <Image.LayoutTransform><RotateTransform Angle="{Binding Rotation}"/></Image.LayoutTransform>
+                                                </Image>
+                                            </Border>
+                                            <DockPanel Margin="6,6,5,0">
+                                                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding Included, Mode=TwoWay}" Visibility="{Binding CheckVisibility}" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{Binding CheckLabel}" ToolTip="Include this image in the export"/>
+                                                <TextBlock Text="{Binding PageLabel}" FontWeight="SemiBold" FontSize="12"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding SourceLabel}" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="6,2,5,5"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel x:Name="DocumentEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="330" Margin="20">
+                                <TextBlock x:Name="DocumentEmptyTitle" FontSize="20" FontWeight="SemiBold" TextAlignment="Center"/>
+                                <TextBlock x:Name="DocumentEmptyHint" Style="{StaticResource Supporting}" TextAlignment="Center" Margin="0,7,0,13"/>
+                                <Button x:Name="DocumentEmptyButton" Content="Choose files" Click="ChooseDocumentFiles" Style="{StaticResource Primary}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="DocumentFooterHint" Grid.Row="2" Style="{StaticResource Supporting}" Margin="14,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" CornerRadius="12" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="15">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <StackPanel x:Name="PreviewExportSettings">
+                                <TextBlock Text="Image export" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,13"/>
+                                <TextBlock Text="Format" Style="{StaticResource SectionTitle}"/>
+                                <ComboBox x:Name="PreviewFormat" SelectedIndex="0" AutomationProperties.Name="Page image format">
+                                    <ComboBoxItem Content="PNG" Tag="PNG"/><ComboBoxItem Content="JPEG" Tag="JPEG"/><ComboBoxItem Content="WebP" Tag="WEBP"/>
+                                </ComboBox>
+                                <TextBlock Text="Resolution" Style="{StaticResource SectionTitle}" Margin="0,11,0,7"/>
+                                <ComboBox x:Name="PreviewDpi" SelectedIndex="1" AutomationProperties.Name="Page image resolution">
+                                    <ComboBoxItem Content="96 DPI" Tag="96"/><ComboBoxItem Content="150 DPI" Tag="150"/><ComboBoxItem Content="300 DPI" Tag="300"/><ComboBoxItem Content="450 DPI" Tag="450"/>
+                                </ComboBox>
+                                <Separator Margin="0,13,0,10" Background="{StaticResource Border}"/>
+                                <TextBlock Text="Select a page range" Style="{StaticResource SectionTitle}"/>
+                                <DockPanel>
+                                    <Button x:Name="ApplyPreviewRangeButton" DockPanel.Dock="Right" Content="Apply" Click="ApplyPreviewRange" Margin="5,0,0,0" MinHeight="33" Padding="8,4"/>
+                                    <TextBox x:Name="PreviewRange" ToolTip="Examples: 1, 3-5, 8-, odd, even" AutomationProperties.Name="Range for current PDF"/>
+                                </DockPanel>
+                                <TextBlock Text="Try 1, 3-5, or even for the open PDF." Style="{StaticResource Supporting}" Margin="0,5,0,0"/>
+                                <Button x:Name="PreviewOcrButton" Content="Read checked pages" Click="OpenPreviewOcr" Margin="0,12,0,0"/>
+                                <StackPanel x:Name="PreviewUnlockPanel" Visibility="Collapsed">
+                                    <Separator Margin="0,13,0,10" Background="{StaticResource Border}"/>
+                                    <TextBlock Text="PDF password" Style="{StaticResource SectionTitle}"/>
+                                    <PasswordBox x:Name="PreviewPassword" AutomationProperties.Name="PDF password"/>
+                                    <Button Content="Load preview" Click="RetryPreviewSource" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel x:Name="OrganizerPageTools">
+                                <TextBlock Text="Page tools" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,13"/>
+                                <Border Height="218" Background="#F2EEF9" CornerRadius="8" Padding="12">
+                                    <Image x:Name="OrganizerSelectedImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <TextBlock x:Name="OrganizerSelectedTitle" Text="Select a page" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,9,0,3"/>
+                                <TextBlock x:Name="OrganizerSelectedDetails" Style="{StaticResource Supporting}" TextTrimming="CharacterEllipsis"/>
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <Button x:Name="RotateCardsLeft" Content="Rotate left" Tag="-90" Click="RotateDocumentSelection" Padding="5,5" Margin="0,0,4,0"/>
+                                    <Button x:Name="RotateCardsRight" Content="Rotate right" Tag="90" Click="RotateDocumentSelection" Padding="5,5"/>
+                                </UniformGrid>
+                                <Button x:Name="DuplicateCardsButton" Content="Duplicate selected pages" Click="DuplicateDocumentSelection" Margin="0,7,0,0"/>
+                                <Button x:Name="OpenOrganizerPreviewButton" Content="Open page preview" Click="OpenCardPreviewButton" Margin="0,7,0,0"/>
+                                <Button x:Name="OrganizerOcrButton" Content="Recognize selected text" Click="OpenOrganizerOcr" Margin="0,7,0,0"/>
+                                <Separator Margin="0,12,0,10" Background="{StaticResource Border}"/>
+                                <Button x:Name="ExportDocumentSelectionButton" Content="Export selected pages…" Click="ExportDocumentSelection" Padding="7,5"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+            <Grid x:Name="Utilities" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="285"/></Grid.ColumnDefinitions>
+                <Border CornerRadius="12" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="17">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Add files" Click="AddUtilityFiles" Margin="0,0,6,0"/>
+                                <Button x:Name="RemoveFileButton" Content="Remove" Click="RemoveUtilityFile"/>
+                            </StackPanel>
+                            <TextBlock x:Name="UtilityCount" Text="Files" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ListBox x:Name="UtilityQueue" Grid.Row="1" Margin="0,12,0,0" BorderBrush="{StaticResource Border}" SelectionChanged="UtilitySelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="7">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource Supporting}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel x:Name="UtilityEmpty" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                            <TextBlock x:Name="UtilityEmptyTitle" Text="Choose PDF files" FontWeight="SemiBold" FontSize="20" TextAlignment="Center"/>
+                            <TextBlock Style="{StaticResource Supporting}" Text="Drop files here or choose them from your PC." TextAlignment="Center" Margin="0,6,0,12"/>
+                            <Button Content="Choose files" Click="AddUtilityFiles" Style="{StaticResource Primary}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="UtilityResult" Grid.Row="2" Style="{StaticResource Supporting}" Margin="0,11,0,0" Visibility="Collapsed" MaxHeight="55"/>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" CornerRadius="12" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="15">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Output settings" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,13"/>
+                            <StackPanel x:Name="FormatControls">
+                                <TextBlock Text="Image format" Style="{StaticResource SectionTitle}"/>
+                                <ComboBox x:Name="ImageFormat" SelectedIndex="2" SelectionChanged="FormatChanged" AutomationProperties.Name="Image format">
+                                    <ComboBoxItem Content="PNG" Tag="PNG"/><ComboBoxItem Content="JPEG" Tag="JPEG"/><ComboBoxItem Content="WebP" Tag="WEBP"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel x:Name="ImageCompressControls" Margin="0,12,0,0">
+                                <DockPanel x:Name="QualityLabel"><TextBlock x:Name="QualityValue" DockPanel.Dock="Right" Style="{StaticResource Supporting}"/><TextBlock Text="Quality" Style="{StaticResource SectionTitle}"/></DockPanel>
+                                <Slider x:Name="ImageQuality" Minimum="20" Maximum="95" Value="78" ValueChanged="QualityChanged" AutomationProperties.Name="Image quality"/>
+                                <TextBlock Text="Longest edge" Style="{StaticResource SectionTitle}" Margin="0,8,0,7"/>
+                                <ComboBox x:Name="ImageMaxSide" SelectedIndex="1" AutomationProperties.Name="Maximum image size">
+                                    <ComboBoxItem Content="Original size" Tag="0"/><ComboBoxItem Content="Up to 2400 px" Tag="2400"/><ComboBoxItem Content="Up to 1600 px" Tag="1600"/><ComboBoxItem Content="Up to 1000 px" Tag="1000"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel x:Name="PdfCompressControls">
+                                <TextBlock Text="Compression level" Style="{StaticResource SectionTitle}"/>
+                                <ComboBox x:Name="PdfPreset" SelectedIndex="1" SelectionChanged="PresetChanged" AutomationProperties.Name="PDF compression level">
+                                    <ComboBoxItem Content="Lossless" Tag="lossless"/><ComboBoxItem Content="Balanced" Tag="balanced"/><ComboBoxItem Content="Small file" Tag="small"/>
+                                </ComboBox>
+                                <TextBlock x:Name="PresetHint" Style="{StaticResource Supporting}" Margin="0,8,0,0"/>
+                            </StackPanel>
+                            <Separator Margin="0,17,0,12" Background="{StaticResource Border}"/>
+                            <Button x:Name="RunUtilityButton" Content="Export pages" Style="{StaticResource Primary}" Click="RunUtility"/>
+                            <TextBlock Text="Choose an output folder when you start." Style="{StaticResource Supporting}" Margin="0,7,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+            <DockPanel Grid.Row="2" Margin="26,0" LastChildFill="True">
+                <Button x:Name="OpenResultButton" Content="Open output" DockPanel.Dock="Right" Visibility="Collapsed" Click="OpenResult" Style="{StaticResource Quiet}" Padding="8,2" MinHeight="24" VerticalAlignment="Center"/>
+                <ProgressBar x:Name="Progress" DockPanel.Dock="Left" IsIndeterminate="True" Visibility="Collapsed" Width="62" Height="4" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Accent}"/>
+                <TextBlock x:Name="Status" Style="{StaticResource Supporting}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text="Ready"/>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

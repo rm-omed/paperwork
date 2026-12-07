@@ -1,0 +1,51 @@
+<Window x:Class="Paperwork.PdfOptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="13" Background="White" Foreground="{StaticResource Ink}">
+    <StackPanel Margin="23">
+        <TextBlock x:Name="Heading" FontSize="23" FontWeight="SemiBold"/>
+        <TextBlock x:Name="Description" Style="{StaticResource Supporting}" Margin="0,5,0,17"/>
+        <StackPanel x:Name="ImportFields">
+            <TextBlock Text="Pages in each PDF" Style="{StaticResource SectionTitle}"/>
+            <TextBox x:Name="PageSelection" AutomationProperties.Name="Pages in each PDF"/>
+            <TextBlock Text="Blank adds every page. Try 1, 3-5, 8-, 5-2, odd, or even." Style="{StaticResource Supporting}" Margin="0,4,0,13"/>
+            <TextBlock Text="PDF password" Style="{StaticResource SectionTitle}"/>
+            <PasswordBox x:Name="ImportPassword" AutomationProperties.Name="PDF password"/>
+            <TextBlock Text="For password-protected files. Export creates a new unlocked document." Style="{StaticResource Supporting}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="ExportFields">
+            <StackPanel x:Name="ImageExportFields">
+            <TextBlock Text="Paper for image pages" Style="{StaticResource SectionTitle}"/>
+            <ComboBox x:Name="ExportPaper" SelectionChanged="PaperChanged" AutomationProperties.Name="Export paper size">
+                <ComboBoxItem Content="A4" Tag="a4"/>
+                <ComboBoxItem Content="US Letter" Tag="letter"/>
+                <ComboBoxItem Content="US Legal" Tag="legal"/>
+                <ComboBoxItem Content="Match image size" Tag="image"/>
+            </ComboBox>
+            <TextBlock Text="Image detail" Style="{StaticResource SectionTitle}" Margin="0,12,0,7"/>
+            <ComboBox x:Name="ExportDetail" AutomationProperties.Name="Export image detail">
+                <ComboBoxItem Content="Screen · up to 180 DPI" Tag="screen"/>
+                <ComboBoxItem Content="Print · up to 300 DPI" Tag="print"/>
+                <ComboBoxItem Content="Full resolution · lossless" Tag="original"/>
+            </ComboBox>
+            <TextBlock Text="Image margins" Style="{StaticResource SectionTitle}" Margin="0,12,0,7"/>
+            <ComboBox x:Name="ExportMargin" AutomationProperties.Name="Margins for image pages">
+                <ComboBoxItem Content="Edge to edge" Tag="0"/>
+                <ComboBoxItem Content="6 mm" Tag="6"/>
+                <ComboBoxItem Content="12 mm" Tag="12"/>
+            </ComboBox>
+            </StackPanel>
+            <TextBlock x:Name="ExportHint" Text="Original PDF pages keep their page size and selectable text. Edited pages are rendered as images." Style="{StaticResource Supporting}" Margin="0,10,0,0"/>
+            <Separator Margin="0,13,0,10" Background="{StaticResource Border}"/>
+            <CheckBox x:Name="SearchablePdf" Content="Make scanned pages searchable" FontWeight="SemiBold"
+                      Checked="UpdateSearchableOptions" Unchecked="UpdateSearchableOptions"/>
+            <ComboBox x:Name="OcrLanguageBox" DisplayMemberPath="Label" AutomationProperties.Name="OCR language" Margin="0,8,0,0"/>
+            <TextBlock x:Name="SearchableHint" Text="Adds a text layer you can search and copy in a PDF reader." Style="{StaticResource Supporting}" Margin="0,5,0,0"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,17,0,0">
+            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0"/>
+            <Button x:Name="ConfirmButton" Style="{StaticResource Primary}" IsDefault="True" Click="Confirm"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
