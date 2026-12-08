@@ -5,7 +5,7 @@
   #error Set OutputFolder to the full path for the installer.
 #endif
 #ifndef PaperworkVersion
-  #define PaperworkVersion "1.3.0"
+  #define PaperworkVersion "1.4.0"
 #endif
 
 [Setup]

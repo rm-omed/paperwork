@@ -19,7 +19,8 @@ public partial class MainWindow
     private readonly ObservableCollection<DocumentPage> emptyDocument = [];
     private bool updatingDocumentSelection;
 
-    private bool IsPdfPreview => mode == "pdf-images";
+    private bool IsPdfPreview => mode is "pdf-images" or "pdf-word";
+    private bool IsPdfToWord => mode == "pdf-word";
     private bool IsOrganizer => mode is "image-pdf" or "organize-pdf";
     private PreviewDocument? ActivePreview => PreviewSources.SelectedItem as PreviewDocument;
     private ObservableCollection<DocumentPage> DocumentPages => mode switch
@@ -38,6 +39,9 @@ public partial class MainWindow
         if (DocumentPages.Count > 0) DocumentCards.SelectedIndex = 0;
         updatingDocumentSelection = false;
         PreviewExportSettings.Visibility = Visible(IsPdfPreview);
+        ImageExportOptions.Visibility = Visible(!IsPdfToWord);
+        WordExportOptions.Visibility = Visible(IsPdfToWord);
+        if (IsPdfToWord) UpdateWordOptions();
         OrganizerToolbar.Visibility = OrganizerPageTools.Visibility = Visible(IsOrganizer);
         PreviewRange.Text = ActivePreview?.Range ?? "";
         PreviewPassword.Clear();
@@ -52,7 +56,13 @@ public partial class MainWindow
         var selection = DocumentCards.SelectedItems.Count;
         var active = ActivePreview;
         var checkedPages = IsPdfPreview ? previewDocuments.Sum(pdf => pdf.Pages.Count(page => page.Included)) : 0;
-        DocumentExportButton.Content = IsPdfPreview ? checkedPages > 0 ? $"Export {checkedPages} {(checkedPages == 1 ? "image" : "images")}" : "Export images" : "Export PDF";
+        DocumentExportButton.Content = mode switch
+        {
+            "pdf-word" => "Export Word",
+            "pdf-images" when checkedPages > 0 => $"Export {checkedPages} {(checkedPages == 1 ? "image" : "images")}",
+            "pdf-images" => "Export images",
+            _ => "Export PDF"
+        };
         DocumentExportButton.IsEnabled = IsPdfPreview ? checkedPages > 0 : current.Count > 0;
         PreviewOcrButton.IsEnabled = checkedPages > 0;
         DocumentEmpty.Visibility = Visible(current.Count == 0);
@@ -78,6 +88,7 @@ public partial class MainWindow
             RemovePreviewSourceButton.IsEnabled = active is not null;
             PreviewUnlockPanel.Visibility = Visible(active is { Error: not null } && current.Count == 0);
             PreviewSelectionCount.Text = $"{current.Count(page => page.Included)} of {current.Count} checked";
+            WordSeparate.IsEnabled = previewDocuments.Count(pdf => pdf.Pages.Any(page => page.Included)) > 1;
             ApplyPreviewRangeButton.IsEnabled = PreviewRange.IsEnabled = current.Count > 0;
             DocumentFooterHint.Text = checkedPages > 0
                 ? $"{checkedPages} checked across {previewDocuments.Count(pdf => pdf.Pages.Any(page => page.Included))} PDF(s) · Double-click a page to zoom."
@@ -270,19 +281,23 @@ public partial class MainWindow
     private async Task ExportDocumentAsync()
     {
         if (busy) return;
-        if (IsPdfPreview) await ExportCheckedImagesAsync();
+        if (IsPdfToWord) await ExportCheckedWordAsync();
+        else if (IsPdfPreview) await ExportCheckedImagesAsync();
         else if (IsOrganizer && DocumentPages.Count > 0) await ExportOrganizedPagesAsync(DocumentPages.ToArray());
     }
 
+    private PdfExportInput[] CheckedPdfInputs() =>
+        previewDocuments.Select(source => source.Pages.Where(page => page.Included).ToArray())
+            .Where(group => group.Length > 0)
+            .Select(group => new PdfExportInput(
+                group[0].Source.Path, group[0].Source.SourcePath, group[0].Source.Password,
+                group.Select(page => page.Source.Frame).ToArray())).ToArray();
+
+    private sealed record PdfExportInput(string Path, string SourcePath, string Password, int[] Frames);
+
     private async Task ExportCheckedImagesAsync()
     {
-        var documents = previewDocuments.Select(source => source.Pages.Where(page => page.Included).ToArray())
-            .Where(group => group.Length > 0)
-            .Select(group => new
-            {
-                group[0].Source.Path, group[0].Source.SourcePath, group[0].Source.Password,
-                frames = group.Select(page => page.Source.Frame).ToArray()
-            }).ToArray();
+        var documents = CheckedPdfInputs();
         if (documents.Length == 0) return;
         var picker = new OpenFolderDialog { Title = "Choose a folder for the page images" };
         if (picker.ShowDialog(this) != true) return;

@@ -1,6 +1,6 @@
 # Paperwork
 
-Paperwork is a Windows desktop app for scanning documents, recognizing text, editing images, organizing PDFs, and reducing file size. Processing runs on the PC.
+Paperwork is a Windows desktop app for scanning documents, recognizing text, editing images, organizing PDFs, exporting to Word, and reducing file size. Processing runs on the PC.
 
 ![Paperwork finds text across scanned pages](docs/ocr-preview.png)
 
@@ -14,7 +14,16 @@ Run **Paperwork-Setup-x64.exe** in the `output` folder on 64-bit Windows. It ins
 - Search across the recognized pages in the text window. Select and copy any passage, or use **Copy page** or **Copy all text**.
 - In **Export PDF**, select **Make scanned pages searchable**. The exported PDF keeps the visual pages and adds selectable text to scanned pages. Existing PDF text is carried through. The export status reports any pages where OCR found no text.
 
-The installer includes offline English OCR via [Tesseract](https://github.com/tesseract-ocr/tesseract). Other Tesseract language models included in a build appear in the language picker.
+The installer includes offline Arabic, English, and French OCR via [Tesseract](https://github.com/tesseract-ocr/tesseract). Other installed language models appear in the text reader's language picker.
+
+## Convert PDFs to Word
+
+1. Open **PDF to Word**, choose one or more PDFs, then check the pages you want or apply a page range. Enter the password to preview a protected PDF.
+2. Choose **Editable text and tables** to reconstruct text and tables in a `.docx` file. Arabic paragraphs read right to left, and **Normalize Arabic letter forms** corrects some look-alike glyph encodings. Turn this option off for Persian or Urdu.
+3. Use **OCR when needed** for scanned pages, **OCR every page** if the PDF's text layer is garbled, or **PDF text only** to skip OCR. Choose a language for scans. Table detection supports ruled grids and optional borderless tables in native PDFs.
+4. Select **Export Word**. Multiple PDFs can go into a single document or one file per PDF. Use **Preserve page appearance** to place each page as an image at the selected resolution when exact visual layout matters.
+
+Editable Word output can reflow as Word lays out the text. Review OCR results and reconstructed tables on unclear scans or complex layouts. Unreadable pages and low-confidence table cells stay in the document as images.
 
 ## Scan and edit
 
@@ -39,4 +48,6 @@ The editor works on a copy and saves changes only when you export. A scan export
 
 Run **Launch Paperwork.cmd** with the x64 .NET 10 SDK installed. If the app asks for its processing engine, install 64-bit Python 3.12 or newer and run **Setup Paperwork.cmd** once to install the libraries. You can also set `PAPERWORK_PYTHON` to an x64 Python executable with the packages in `engine/requirements.txt`.
 
-To rebuild the offline installer, install Inno Setup 6.3 or later and an x64 Tesseract distribution with English model data. Run `packaging\Build-Installer.ps1` in PowerShell. The installer includes private .NET, Python, and Tesseract runtimes. Use `-Python` to select a Python environment and `-TesseractRoot` to select an OCR distribution. Source builds can also discover a local Tesseract installation through `PAPERWORK_TESSERACT` or PATH.
+To rebuild the offline installer, install Inno Setup 6.3 or later and x64 Tesseract with English, Arabic, and French model data. Run `packaging\Build-Installer.ps1` in PowerShell. Use `-Python` to select an environment with `engine/requirements.txt` installed and `-TesseractRoot` to select an OCR distribution. If Arabic or French is missing from that distribution, supply the corresponding models and their license via `-LanguageData`. [Tesseract language models](https://github.com/tesseract-ocr/tessdata_best/tree/4.1.0)
+
+Source builds can discover Tesseract through `PAPERWORK_TESSERACT` or PATH. Set `PAPERWORK_TESSDATA` to use a separate model directory.

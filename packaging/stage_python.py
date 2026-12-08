@@ -10,6 +10,7 @@ from pathlib import Path
 DISTRIBUTIONS = (
     "Pillow", "numpy", "pypdf", "pypdfium2", "reportlab", "charset-normalizer",
     "cryptography", "cffi", "pycparser",
+    "pdfplumber", "pdfminer.six", "python-docx", "lxml", "typing-extensions",
 )
 
 

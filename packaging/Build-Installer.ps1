@@ -1,9 +1,10 @@
 param(
     [string] $Python = $env:PAPERWORK_PYTHON,
     [string] $TesseractRoot = $env:PAPERWORK_TESSERACT_ROOT,
+    [string] $LanguageData,
     [string] $Compiler,
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string] $Version = '1.3.0',
+    [string] $Version = '1.4.0',
     [switch] $KeepPayload
 )
 
@@ -40,6 +41,19 @@ if (-not $TesseractRoot) {
 if (-not (Test-Path -LiteralPath (Join-Path $TesseractRoot 'tesseract.exe') -PathType Leaf) -or
     -not (Test-Path -LiteralPath (Join-Path $TesseractRoot 'tessdata\eng.traineddata') -PathType Leaf)) {
     throw 'Install x64 Tesseract with the English model, or pass its installation directory using -TesseractRoot.'
+}
+$dataSource = Join-Path $TesseractRoot 'tessdata'
+$extraModels = @()
+foreach ($code in 'ara', 'fra') {
+    $model = "$code.traineddata"
+    if (Test-Path -LiteralPath (Join-Path $dataSource $model) -PathType Leaf) { continue }
+    if (-not $LanguageData -or -not (Test-Path -LiteralPath (Join-Path $LanguageData $model) -PathType Leaf)) {
+        throw "Install $model in Tesseract's tessdata folder or pass -LanguageData with the Arabic and French models and their LICENSE."
+    }
+    $extraModels += Join-Path $LanguageData $model
+}
+if ($extraModels.Count -gt 0 -and -not (Test-Path -LiteralPath (Join-Path $LanguageData 'LICENSE') -PathType Leaf)) {
+    throw 'Include the Tesseract language-model LICENSE file in -LanguageData.'
 }
 
 $dotnet = (Get-Command 'dotnet.exe' -ErrorAction Stop).Source
@@ -103,16 +117,19 @@ try {
     $pythonTarget = Join-Path $payload 'runtime\python'
     & $Python -B (Join-Path $PSScriptRoot 'stage_python.py') $pythonTarget
     if ($LASTEXITCODE -ne 0) { throw 'The Python runtime could not be staged.' }
-    & (Join-Path $pythonTarget 'python.exe') -B -c 'import os, sys, PIL, numpy, pypdf, pypdfium2, reportlab, charset_normalizer, worker; from cryptography.hazmat.primitives.ciphers import Cipher; assert sys.flags.isolated; assert sys.base_prefix == os.path.dirname(sys.executable)'
+    & (Join-Path $pythonTarget 'python.exe') -B -c 'import os, sys, PIL, numpy, pypdf, pypdfium2, reportlab, charset_normalizer, worker, word_export; from cryptography.hazmat.primitives.ciphers import Cipher; assert sys.flags.isolated; assert sys.base_prefix == os.path.dirname(sys.executable)'
     if ($LASTEXITCODE -ne 0) { throw 'The app-local Python runtime failed its import check.' }
 
     $ocrTarget = Join-Path $payload 'runtime\tesseract'
-    $dataSource = Join-Path $TesseractRoot 'tessdata'
     $dataTarget = Join-Path $ocrTarget 'tessdata'
     $null = New-Item -ItemType Directory -Path $dataTarget
     Copy-Item -LiteralPath (Join-Path $TesseractRoot 'tesseract.exe') -Destination $ocrTarget
     Get-ChildItem -LiteralPath $TesseractRoot -File -Filter '*.dll' | Copy-Item -Destination $ocrTarget
     Get-ChildItem -LiteralPath $dataSource -File -Filter '*.traineddata' | Copy-Item -Destination $dataTarget
+    if ($extraModels.Count -gt 0) {
+        Copy-Item -LiteralPath $extraModels -Destination $dataTarget
+        Copy-Item -LiteralPath (Join-Path $LanguageData 'LICENSE') -Destination (Join-Path $dataTarget 'LanguageData-LICENSE.txt')
+    }
     Copy-Item -LiteralPath (Join-Path $dataSource 'configs') -Destination $dataTarget -Recurse
     Copy-Item -LiteralPath (Join-Path $dataSource 'pdf.ttf') -Destination $dataTarget
     $vendorDocs = Join-Path $TesseractRoot 'doc'

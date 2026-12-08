@@ -72,6 +72,9 @@ def run(request):
         return export(request)
     if operation == "batch":
         return finish_batch(request, progress)
+    if operation == "word":
+        from word_export import export_word
+        return export_word(request, progress)
     raise ValueError("Unknown operation.")
 
 

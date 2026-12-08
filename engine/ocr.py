@@ -1,5 +1,6 @@
 """Local text recognition and invisible PDF text layers."""
 
+import csv
 import io
 import os
 import shutil
@@ -21,7 +22,8 @@ def find_tesseract():
     for candidate in candidates:
         if candidate:
             path = Path(candidate)
-            data = path.parent / "tessdata"
+            override = os.environ.get("PAPERWORK_TESSDATA") if path != bundled else None
+            data = Path(override) if override else path.parent / "tessdata"
             if path.is_file() and data.is_dir():
                 return path, data
     return None
@@ -44,22 +46,30 @@ class OcrEngine:
         self.language = language
         self.stats = {"recognized": 0, "existing": 0, "empty": 0}
 
-    def recognize(self, image, pdf=False):
+    def recognize(self, image, pdf=False, segmentation=None, min_long_edge=1200, confidence=False):
         runtime = find_tesseract()
         if not runtime:
             raise ValueError("OCR is unavailable. Install the latest Paperwork setup or point PAPERWORK_TESSERACT to a Tesseract installation.")
         executable, data = runtime
-        if self.language not in language_models(data):
+        if not set(self.language.split("+")).issubset(language_models(data)):
             raise ValueError(f"The selected OCR language ({self.language}) is unavailable.")
         grayscale = ImageOps.autocontrast(ImageOps.grayscale(white_background(image)), cutoff=0.25)
         grayscale.thumbnail((3800, 3800), Image.Resampling.LANCZOS)
-        if 0 < max(grayscale.size) < 1200:
-            size = tuple(max(1, round(side * 1200 / max(grayscale.size))) for side in grayscale.size)
+        if 0 < max(grayscale.size) < min_long_edge:
+            size = tuple(max(1, round(side * min_long_edge / max(grayscale.size))) for side in grayscale.size)
             grayscale = grayscale.resize(size, Image.Resampling.LANCZOS)
         with io.BytesIO() as content:
             grayscale.save(content, format="PNG", dpi=(300, 300))
-            options = ["-c", "textonly_pdf=1", "pdf"] if pdf else ["txt"]
-            command = [str(executable), "stdin", "stdout", "--tessdata-dir", str(data), "-l", self.language, "--dpi", "300", *options]
+            if pdf:
+                options = ["-c", "textonly_pdf=1", "pdf"]
+            elif confidence:
+                options = ["-c", "tessedit_create_tsv=1"]
+            else:
+                options = ["txt"]
+            command = [str(executable), "stdin", "stdout", "--tessdata-dir", str(data), "-l", self.language, "--dpi", "300"]
+            if segmentation is not None:
+                command.extend(["--psm", str(segmentation)])
+            command.extend(options)
             try:
                 result = subprocess.run(
                     command, input=content.getvalue(), capture_output=True, timeout=120,
@@ -71,7 +81,20 @@ class OcrEngine:
         if result.returncode:
             detail = result.stderr.decode("utf-8", errors="replace").strip().splitlines()
             raise ValueError(f"OCR could not read this page. {detail[-1] if detail else ''}".strip())
-        return result.stdout if pdf else result.stdout.decode("utf-8").strip()
+        if pdf:
+            return result.stdout
+        text = result.stdout.decode("utf-8").strip()
+        if not confidence:
+            return text
+        lines = {}
+        scores = []
+        for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
+            word = (row["text"] or "").strip()
+            if row["level"] == "5" and word:
+                key = row["block_num"], row["par_num"], row["line_num"]
+                lines.setdefault(key, []).append(word)
+                scores.append(float(row["conf"]))
+        return "\n".join(" ".join(words) for words in lines.values()), min(scores, default=0)
 
     def layer(self, image):
         from pypdf import PdfReader

@@ -48,7 +48,7 @@ public partial class MainWindow : Window
     private Vector panStart;
     private ScanPage? Current => PageQueue.SelectedItem as ScanPage;
     private bool IsStudio => mode == "studio";
-    private bool IsDocumentWorkspace => mode is "image-pdf" or "organize-pdf" or "pdf-images";
+    private bool IsDocumentWorkspace => IsOrganizer || IsPdfPreview;
     private bool IsCompression => mode is "pdf-compress" or "image-compress";
     private ObservableCollection<UtilityFile> CurrentFiles => utilityQueues[mode];
 
@@ -113,6 +113,7 @@ public partial class MainWindow : Window
             "image-pdf" => ("Images to PDF", "Arrange your photos and export them as one PDF."),
             "organize-pdf" => ("Organize PDF", "Reorder, rotate, duplicate, or extract pages from your PDFs."),
             "pdf-images" => ("PDF to images", "Preview every page and choose which images to export."),
+            "pdf-word" => ("PDF to Word", "Convert checked PDF pages to Word, with offline OCR for scans."),
             "pdf-compress" => ("Compress PDF", "Reduce file size while keeping text and layout intact."),
             "image-compress" => ("Compress images", "Resize and compress a batch of photos."),
             _ => ("Scan & edit", "Turn photos and scanner captures into readable pages.")
